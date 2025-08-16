@@ -1,6 +1,7 @@
 import { action, DialAction, DidReceiveSettingsEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
 import { DataBroadcastManager, DataSubscriber } from "../data-subscriber";
 import { Notification } from "../komorebi-notifications";
+import streamDeck from "@elgato/streamdeck";
 
 class WorkspacesActionInstance implements DataSubscriber {
 	private workspacesSettings?: WorkspacesSettings;
@@ -38,7 +39,13 @@ class WorkspacesActionInstance implements DataSubscriber {
 				let targetOpacity = 0.4;
 
 				// Hide label if workspace index is beyond Komorebi's workspace count
-				if (workspaces.elements.length <= i) {
+				// Or if there are no windows present on that workspace
+				if (workspaces.elements.length <= i ||
+					(workspaces.elements[i].containers.elements.length === 0 &&
+					workspaces.elements[i].floating_windows.elements.length === 0 &&
+					workspaces.elements[i].maximized_window === null &&
+					workspaces.elements[i].monocle_container === null)
+				) {
 					targetOpacity = 0;
 				}
 				else if (activeWorkspaceIndex == i) {
