@@ -1,0 +1,77 @@
+{
+    "$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
+    "id": "workspaces-4x2",
+    "items": [
+        {
+            "key": "title",
+            "type": "text",
+            "rect": [16, 10, 136, 24],
+            "font": { "size": 16, "weight": 600 },
+            "alignment": "left"
+        },
+        {
+            "key": "workspace01",
+            "type": "text",
+            "rect": [16, 40, 42, 22],
+            "font": { "size": 22, "weight": 600 },
+            "alignment": "left",
+            "value": "1"
+        },
+        {
+            "key": "workspace02",
+            "type": "text",
+            "rect": [58, 40, 42, 22],
+            "font": { "size": 22, "weight": 600 },
+            "alignment": "left",
+            "value": "2"
+        },
+        {
+            "key": "workspace03",
+            "type": "text",
+            "rect": [100, 40, 42, 22],
+            "font": { "size": 22, "weight": 600 },
+            "alignment": "left",
+            "value": "3"
+        },
+        {
+            "key": "workspace04",
+            "type": "text",
+            "rect": [142, 40, 42, 22],
+            "font": { "size": 22, "weight": 600 },
+            "alignment": "left",
+            "value": "4"
+        },
+        {
+            "key": "workspace05",
+            "type": "text",
+            "rect": [16, 62, 42, 22],
+            "font": { "size": 22, "weight": 600 },
+            "alignment": "left",
+            "value": "5"
+        },
+        {
+            "key": "workspace06",
+            "type": "text",
+            "rect": [58, 62, 42, 22],
+            "font": { "size": 22, "weight": 600 },
+            "alignment": "left",
+            "value": "6"
+        },
+        {
+            "key": "workspace07",
+            "type": "text",
+            "rect": [100, 62, 42, 22],
+            "font": { "size": 22, "weight": 600 },
+            "alignment": "left",
+            "value": "7"
+        },
+        {
+            "key": "workspace08",
+            "type": "text",
+            "rect": [142, 62, 42, 22],
+            "font": { "size": 22, "weight": 600 },
+            "alignment": "left",
+            "value": "8"
+        }
+    ]
+}

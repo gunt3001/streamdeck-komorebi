@@ -1,6 +1,7 @@
 import streamDeck, { LogLevel } from "@elgato/streamdeck";
 
 import { StateDisplay } from "./actions/state-display";
+import { Workspaces } from "./actions/workspaces";
 import { exec } from "child_process";
 import net from 'net';
 import { Notification } from "./komorebi-notifications";
@@ -77,8 +78,9 @@ function createServer() {
 streamDeck.logger.trace(`starting pipe for komorebi`);
 createServer();
 
-// Register the increment action.
+// Register actions.
 streamDeck.actions.registerAction(new StateDisplay(broadcastManager));
+streamDeck.actions.registerAction(new Workspaces(broadcastManager));
 
 // Finally, connect to the Stream Deck.
 streamDeck.connect();

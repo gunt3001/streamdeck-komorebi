@@ -21,6 +21,26 @@
 			],
 			"DisableCaching": true,
 			"DisableAutomaticStates": true
+		},
+		{
+			"Name": "Workspaces",
+			"UUID": "com.kdeenanauth.komorebi.workspaces",
+			"Icon": "imgs/actions/statedisplay/icon",
+			"Tooltip": "Displays active workspace for Komorebi on Stream Deck dial",
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "layouts/workspaces-4x2.json"
+			},
+			"States":[
+				{
+					"Name": "Default",
+					"Image": "imgs/actions/statedisplay/key-blank"
+				}
+			],
+			"DisableCaching": true,
+			"DisableAutomaticStates": true
 		}
 	],
 	"Category": "Komorebi",

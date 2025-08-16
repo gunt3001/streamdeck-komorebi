@@ -1,0 +1,102 @@
+import { action, DialAction, DidReceiveSettingsEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
+import { DataBroadcastManager, DataSubscriber } from "../data-subscriber";
+import { Notification } from "../komorebi-notifications";
+
+class WorkspacesActionInstance implements DataSubscriber {
+	private workspacesSettings?: WorkspacesSettings;
+
+	constructor(public evAction: DialAction<WorkspacesSettings>) {
+		evAction.getSettings().then((s) => {
+			this.workspacesSettings = s;
+		})
+	}
+	
+	setSettings(settings: WorkspacesSettings): void {
+		this.workspacesSettings = settings;
+	}
+
+	onData(data: Notification): void {
+		if (this.workspacesSettings && data.state) {
+			if (data.state.is_paused) {
+				this.evAction.setFeedback({ "value": "||" });
+				return;
+			}
+
+			let activeMonitorIndex = data.state.monitors.focused;
+			if (this.workspacesSettings.staticMonitorIndex != null && this.workspacesSettings.staticMonitorIndex >= data.state.monitors.elements.length) {
+				this.evAction.setFeedback({ "value": "--" });
+				return;
+			} else if (this.workspacesSettings.staticMonitorIndex != null) {
+				activeMonitorIndex = this.workspacesSettings.staticMonitorIndex;
+			}
+
+			const workspaces = data.state.monitors.elements[activeMonitorIndex].workspaces;
+			const activeWorkspaceIndex = workspaces.focused;
+			for (let i = 0; i < 8; i++) {
+				const labelKey = `workspace0${i + 1}`;
+
+				let targetOpacity = 0.4;
+
+				// Hide label if workspace index is beyond Komorebi's workspace count
+				if (workspaces.elements.length <= i) {
+					targetOpacity = 0;
+				}
+				else if (activeWorkspaceIndex == i) {
+					targetOpacity = 1;
+				}
+				this.evAction.setFeedback({
+					[labelKey]: {
+						opacity: targetOpacity as any // TS is expecting Opacity type, which are just number type of 0.1 increments.
+					}
+				});
+
+			}
+		}
+	}
+
+	onDisconnect(): void {
+		this.evAction.setFeedback({ "value": "Komorebi disconnected" });
+	}
+}
+
+@action({ UUID: "com.kdeenanauth.komorebi.workspaces" })
+export class Workspaces extends SingletonAction<WorkspacesSettings> {
+	private actionInstanceToBroadcastManager: Map<string, WorkspacesActionInstance>;
+
+	constructor(private broadcastManager: DataBroadcastManager) {
+		super();
+		this.actionInstanceToBroadcastManager = new Map<string, WorkspacesActionInstance>();
+	}
+
+	override onWillDisappear(ev: WillDisappearEvent<WorkspacesSettings>): Promise<void> | void {
+		const manager = this.actionInstanceToBroadcastManager.get(ev.action.id);
+
+		if (manager) {
+			this.broadcastManager.unsubscribe(manager);
+			this.actionInstanceToBroadcastManager.delete(ev.action.id);
+		}
+	}
+
+	override onWillAppear(ev: WillAppearEvent<WorkspacesSettings>): void | Promise<void> {
+		if (!ev.action.isDial) return;
+		const manager = this.actionInstanceToBroadcastManager.get(ev.action.id) ??
+			(this.actionInstanceToBroadcastManager.set(ev.action.id, new WorkspacesActionInstance(ev.action as DialAction<WorkspacesSettings>)).get(ev.action.id)!);
+
+		this.broadcastManager.subscribe(manager);
+	}
+
+	override onDidReceiveSettings(ev: DidReceiveSettingsEvent<WorkspacesSettings>): Promise<void> | void {
+		this.actionInstanceToBroadcastManager.forEach((v) => {
+			if (v.evAction.id == ev.action.id) {
+				v.setSettings(ev.payload.settings);
+			}
+		});
+	}
+}
+
+/**
+ * Settings for {@link Workspaces}.
+ */
+type WorkspacesSettings = {
+	staticMonitorIndex?: number;
+};
