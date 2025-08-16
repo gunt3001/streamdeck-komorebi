@@ -725,7 +725,7 @@ export interface Workspace {
     container_padding?:                  number | null;
     containers:                          RingForContainer;
     float_override?:                     boolean | null;
-    floating_windows:                    Window[];
+    floating_windows:                    RingForWindow;
     latest_layout:                       Rect[];
     layout:                              Layout;
     layout_flip?:                        Axis | null;
