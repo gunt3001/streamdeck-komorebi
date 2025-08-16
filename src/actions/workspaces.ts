@@ -1,7 +1,7 @@
-import { action, DialAction, DidReceiveSettingsEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
+import { action, DialAction, DialRotateEvent, DidReceiveSettingsEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
 import { DataBroadcastManager, DataSubscriber } from "../data-subscriber";
 import { Notification } from "../komorebi-notifications";
-import streamDeck from "@elgato/streamdeck";
+import { spawn } from "child_process";
 
 class WorkspacesActionInstance implements DataSubscriber {
 	private workspacesSettings?: WorkspacesSettings;
@@ -100,6 +100,13 @@ export class Workspaces extends SingletonAction<WorkspacesSettings> {
 				v.setSettings(ev.payload.settings);
 			}
 		});
+	}
+
+	override onDialRotate(ev: DialRotateEvent<WorkspacesSettings>): Promise<void> | void {
+		// Cycle workspace via dial rotation
+		// Stream Deck will combine bursts of ticks (i.e. when user rotate the dial really fast) into one callback
+		// We ignore that and only trigger workspace cycle once
+		spawn('komorebic', ['cycle-workspace', ev.payload.ticks > 0 ? 'next' : 'previous']);
 	}
 }
 
