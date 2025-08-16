@@ -48,9 +48,11 @@ class WorkspacesActionInstance implements DataSubscriber {
 				) {
 					targetOpacity = 0;
 				}
-				else if (activeWorkspaceIndex == i) {
+				
+				if (activeWorkspaceIndex == i) {
 					targetOpacity = 1;
 				}
+
 				this.evAction.setFeedback({
 					[labelKey]: {
 						opacity: targetOpacity as any // TS is expecting Opacity type, which are just number type of 0.1 increments.
